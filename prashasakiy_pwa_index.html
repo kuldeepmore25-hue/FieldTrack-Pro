@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
+  <meta name="theme-color" content="#E8590C"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="कार्य नोंद"/>
+  <link rel="manifest" href="./manifest.json"/>
+  <link rel="apple-touch-icon" href="./icon-192.png"/>
+  <title>प्रशासकीय विभाग</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi:ital@0;1&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --saffron: #E8590C;
+      --saffron-dark: #C94A00;
+      --saffron-light: #FFF0E6;
+      --gold: #F5A623;
+      --deep: #1C1200;
+      --cream: #FFF8F2;
+      --white: #FFFFFF;
+      --border: #F0D5C0;
+      --muted: #9E8070;
+      --success: #1B7F3A;
+      --success-bg: #E8F5EC;
+      --warning-bg: #FFF3CD;
+      --warning: #8A6300;
+      --error: #B00020;
+      --error-bg: #FDECEA;
+      --nav-h: 64px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; overflow: hidden; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--cream);
+      color: var(--deep);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── TOP BAR ── */
+    .topbar {
+      background: linear-gradient(135deg, var(--saffron) 0%, var(--saffron-dark) 100%);
+      color: #fff;
+      padding: 14px 18px 12px;
+      padding-top: calc(14px + env(safe-area-inset-top, 0px));
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+      box-shadow: 0 3px 16px rgba(232,89,12,0.3);
+      position: relative;
+      z-index: 10;
+    }
+    .topbar-icon {
+      width: 40px; height: 40px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+    .topbar-text { flex: 1; }
+    .topbar-text h1 {
+      font-family: 'Tiro Devanagari Hindi', serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.2;
+    }
+    .topbar-text p {
+      font-size: 0.72rem;
+      color: rgba(255,255,255,0.8);
+      margin-top: 1px;
+    }
+    .sync-badge {
+      background: rgba(255,255,255,0.2);
+      border-radius: 20px;
+      padding: 4px 10px;
+      font-size: 0.7rem;
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+    .sync-badge.has-pending { background: var(--gold); color: var(--deep); }
+    .sync-badge:active { background: rgba(255,255,255,0.35); }
+
+    /* ── MAIN SCROLL AREA ── */
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 16px 14px calc(var(--nav-h) + var(--safe-bottom) + 16px);
+    }
+
+    /* ── BOTTOM NAV ── */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: calc(var(--nav-h) + var(--safe-bottom));
+      background: var(--white);
+      border-top: 1px solid var(--border);
+      display: flex;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+      z-index: 10;
+      padding-bottom: var(--safe-bottom);
+    }
+    .nav-tab {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: background 0.15s;
+      border-radius: 12px;
+      margin: 6px 4px;
+      position: relative;
+    }
+    .nav-tab:active { background: var(--saffron-light); }
+    .nav-tab .nav-icon { font-size: 1.4rem; line-height: 1; }
+    .nav-tab .nav-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--muted);
+      font-family: 'Tiro Devanagari Hindi', serif;
+    }
+    .nav-tab.active .nav-label { color: var(--saffron); }
+    .nav-tab.active::after {
+      content: '';
+      position: absolute;
+      top: 6px; left: 50%;
+      transform: translateX(-50%);
+      width: 32px; height: 3px;
+      background: var(--saffron);
+      border-radius: 2px;
+    }
+    .nav-badge {
+      position: absolute;
+      top: 4px; right: calc(50% - 20px);
+      background: var(--error);
+      color: #fff;
+      font-size: 0.6rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 10px;
+      min-width: 16px;
+      text-align: center;
+    }
+
+    /* ── SCREENS ── */
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--white);
+      border-radius: 18px;
+      padding: 18px 16px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+    }
+
+    .section-title {
+      font-family: 'Tiro Devanagari Hindi', serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--saffron);
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 1.5px;
+      background: var(--border);
+      border-radius: 2px;
+    }
+
+    /* ── LOCATION BOX ── */
+    .loc-box {
+      background: linear-gradient(135deg, #FFF5EC, #FFEEDD);
+      border: 1.5px solid var(--gold);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .loc-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .loc-avatar {
+      width: 42px; height: 42px;
+      background: var(--saffron);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+    .loc-info .loc-title {
+      font-family: 'Tiro Devanagari Hindi', serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--deep);
+    }
+    .loc-info .loc-sub { font-size: 0.72rem; color: var(--muted); margin-top: 1px; }
+
+    #loc-btn {
+      width: 100%;
+      padding: 12px;
+      background: var(--saffron);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-family: 'Tiro Devanagari Hindi', serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: all 0.2s;
+      -webkit-appearance: none;
+    }
+    #loc-btn:active { transform: scale(0.97); background: var(--saffron-dark); }
+    #loc-btn:disabled { background: #ccc; }
+
+    .loc-result {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      display: none;
+      line-height: 1.5;
+    }
+    .loc-result.loading { background: var(--warning-bg); color: var(--warning); display: block; }
+    .loc-result.success { background: var(--success-bg); color: var(--success); display: block; }
+    .loc-result.error { background: var(--error-bg); color: var(--error); display: block; }
+
+    .maps-link {
+      display: inline-flex; align-items: center; gap: 5px;
+      margin-top: 8px;
+      color: var(--saffron);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-decoration: none;
+      background: rgba(232,89,12,0.1);
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+
+    /* ── FORM FIELDS ── */
+    .field { margin-bottom: 16px; }
+    .field label {
+      display: block;
+      font-family: 'Tiro Devanagari Hindi', serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--deep);
+      margin-bottom: 6px;
+    }
+    .field label .req { color: var(--saffron); }
+
+    input[type=text], input[type=tel], select, textarea {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-family: 'Tiro Devanagari Hindi', serif;
+      font-size: 1rem;
+      color: var(--deep);
+      background: #FFFAF6;
+      outline: none;
+      transition: border 0.2s, box-shadow 0.2s;
+      -webkit-appearance: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--saffron);
+      box-shadow: 0 0 0 3px rgba(232,89,12,0.12);
+      background: #fff;
+    }
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23E8590C' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 36px;
+    }
+    textarea { resize: none; }
+
+    /* ── SUBMIT ── */
+    #submit-btn {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, var(--saffron), var(--saffron-dark));
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      font-family: 'Tiro Devanagari Hindi', serif;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(232,89,12,0.35);
+      transition: all 0.2s;
+      -webkit-appearance: none;
+      letter-spacing: 0.3px;
+    }
+    #submit-btn:active { transform: scale(0.98); box-shadow: 0 2px 10px rgba(232,89,12,0.2); }
+    #submit-btn:disabled { background: #ccc; box-shadow: none; }
+
+    .submit-note {
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    /* ── SUCCESS TOAST ── */
+    .toast {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 80px);
+      left: 50%; transform: translateX(-50%) translateY(-20px);
+      background: var(--success);
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      font-family: 'Tiro Devanagari Hindi', serif;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+      z-index: 100;
+      opacity: 0;
+      transition: all 0.3s;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ── HISTORY SCREEN ── */
+    .history-empty {
+      text-align: center;
+      padding: 50px 20px;
+      color: var(--muted);
+    }
+    .history-empty .empty-icon { font-size: 3rem; margin-bottom: 12px; }
+    .history-empty p {
+      font-family: 'Tiro Devanagari Hindi', serif;
+      font-size: 0.95rem;
+    }
+
+    .history-item {
+      background: var(--white);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 6px rgba(0,0,0,0.04);
+    }
+    .history-item .hi-top {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      margin-bottom: 8px;
+    }
+    .history-item .hi-name {
+      font-family: 'Tiro Devanagari Hindi', serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--deep);
+    }
+    .history-item .hi-time {
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .status-chip {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 20px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .status-chip.synced { background: var(--success-bg); color: var(--success); }
+    .status-chip.pending { background: var(--warning-bg); color: var(--warning); }
+    .hi-details {
+      display: flex; flex-wrap: wrap; gap: 6px;
+    }
+    .hi-tag {
+      font-size: 0.72rem;
+      background: var(--saffron-light);
+      color: var(--saffron-dark);
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-family: 'Tiro Devanagari Hindi', serif;
+    }
+    .hi-maps {
+      font-size: 0.72rem;
+      color: var(--saffron);
+      text-decoration: none;
+      font-weight: 700;
+      display: inline-flex; align-items: center; gap: 3px;
+      margin-top: 6px;
+    }
+
+    /* ── SETTINGS SCREEN ── */
+    .settings-row {
+      display: flex; align-items: center;
+      padding: 14px 16px;
+      background: var(--white);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      border: 1px solid var(--border);
+      gap: 12px;
+    }
+    .settings-row .sr-icon {
+      width: 38px; height: 38px;
+      background: var(--saffron-light);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .settings-row .sr-info { flex: 1; }
+    .settings-row .sr-title {
+      font-family: 'Tiro Devanagari Hindi', serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--deep);
+    }
+    .settings-row .sr-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    input.url-input {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      padding: 10px 12px;
+    }
+    .save-url-btn {
+      margin-top: 8px;
+      padding: 10px 18px;
+      background: var(--saffron);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      font-family: 'Tiro Devanagari Hindi', serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      -webkit-appearance: none;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-card {
+      background: var(--white);
+      border-radius: 14px;
+      padding: 16px 14px;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    .stat-card .stat-num {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--saffron);
+      line-height: 1;
+    }
+    .stat-card .stat-label {
+      font-family: 'Tiro Devanagari Hindi', serif;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .offline-banner {
+      background: var(--warning-bg);
+      border: 1px solid #ffc107;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.78rem;
+      color: var(--warning);
+      margin-bottom: 12px;
+      display: none;
+      font-family: 'Tiro Devanagari Hindi', serif;
+      font-weight: 600;
+    }
+    .offline-banner.show { display: block; }
+  </style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-icon">🏛️</div>
+  <div class="topbar-text">
+    <h1>प्रशासकीय विभाग</h1>
+    <p>कार्य अहवाल नोंदणी</p>
+  </div>
+  <div class="sync-badge" id="sync-badge" onclick="syncPending()">✓ Synced</div>
+</div>
+
+<!-- OFFLINE BANNER -->
+<div class="offline-banner" id="offline-banner">
+  📵 Internet नाही — नोंद offline साठवली जाईल, नंतर sync होईल
+</div>
+
+<!-- MAIN SCROLL -->
+<div class="scroll-area">
+
+  <!-- ── FORM SCREEN ── -->
+  <div class="screen active" id="screen-form">
+
+    <div class="loc-box">
+      <div class="loc-row">
+        <div class="loc-avatar">📍</div>
+        <div class="loc-info">
+          <div class="loc-title">Live Location</div>
+          <div class="loc-sub">GPS द्वारे auto-detect</div>
+        </div>
+      </div>
+      <button id="loc-btn" onclick="getLocation()">
+        <span id="loc-btn-icon">📡</span>
+        <span id="loc-btn-text">Location मिळवा</span>
+      </button>
+      <div class="loc-result" id="loc-result"></div>
+      <a id="maps-link" class="maps-link" href="#" target="_blank" style="display:none">
+        🗺️ Maps मध्ये पहा
+      </a>
+    </div>
+
+    <div class="card">
+      <div class="section-title">📋 माहिती</div>
+
+      <div class="field">
+        <label>गावाचे नाव <span class="req">*</span></label>
+        <input type="text" id="f-gaav" placeholder="उदा. नळदुर्ग..."/>
+      </div>
+
+      <div class="field">
+        <label>विभाग <span class="req">*</span></label>
+        <select id="f-vibhag">
+          <option value="">-- विभाग निवडा --</option>
+          <option>पंचायत समिती</option>
+          <option>तहसील कार्यालय</option>
+          <option>प्रांत कार्यालय</option>
+          <option>पोलीस स्टेशन</option>
+          <option>जिल्हाधिकारी कार्यालय</option>
+          <option>कृषी विभाग</option>
+          <option>फॉरेस्ट विभाग</option>
+          <option>शिफारस पत्र</option>
+          <option>कामाचे पत्र</option>
+          <option>सिविल हॉस्पिटल</option>
+          <option>खाजगी हॉस्पिटल</option>
+          <option>सिंचन विभाग</option>
+          <option>महावितरण</option>
+          <option>इतर</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>कार्यकर्त्याचे नाव <span class="req">*</span></label>
+        <input type="text" id="f-naam" placeholder="पूर्ण नाव..."/>
+      </div>
+
+      <div class="field">
+        <label>मोबाईल नंबर <span class="req">*</span></label>
+        <input type="tel" id="f-mobile" placeholder="10 अंकी नंबर" maxlength="10" inputmode="numeric"/>
+      </div>
+
+      <div class="field">
+        <label>कामाचा तपशील <span class="req">*</span></label>
+        <select id="f-kaam">
+          <option value="">-- निवडा --</option>
+          <option>काम प्रलंबित आहे</option>
+          <option>काम पूर्ण झाले</option>
+          <option>काम झाले नाही</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>अतिरिक्त नोंद</label>
+        <textarea id="f-notes" rows="3" placeholder="इतर माहिती..."></textarea>
+      </div>
+    </div>
+
+    <button id="submit-btn" onclick="submitForm()">✅ फॉर्म सादर करा</button>
+    <p class="submit-note">* भरणे आवश्यक | Internet नसेल तर offline साठवले जाईल</p>
+  </div>
+
+  <!-- ── HISTORY SCREEN ── -->
+  <div class="screen" id="screen-history">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-num" id="stat-total">0</div>
+        <div class="stat-label">एकूण नोंदी</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-pending" style="color:var(--warning)">0</div>
+        <div class="stat-label">Sync बाकी</div>
+      </div>
+    </div>
+    <div id="history-list"></div>
+  </div>
+
+  <!-- ── SETTINGS SCREEN ── -->
+  <div class="screen" id="screen-settings">
+    <div class="card">
+      <div class="section-title">⚙️ Google Sheets Setup</div>
+      <div class="settings-row">
+        <div class="sr-icon">📊</div>
+        <div class="sr-info">
+          <div class="sr-title">Script URL</div>
+          <div class="sr-sub">Apps Script Web App URL paste करा</div>
+          <input type="text" class="url-input" id="script-url-input" placeholder="https://script.google.com/macros/s/..."/>
+          <button class="save-url-btn" onclick="saveUrl()">💾 Save करा</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">📋 Setup Guide</div>
+      <div style="font-family:'Tiro Devanagari Hindi',serif; font-size:0.88rem; line-height:1.9; color:#444;">
+        <p><strong>Step 1:</strong> Google Sheets उघडा → नवीन Sheet</p>
+        <p><strong>Step 2:</strong> Row 1 मध्ये columns:</p>
+        <div style="background:#f5f5f5;padding:8px 10px;border-radius:8px;font-size:0.73rem;margin:6px 0;font-family:monospace;overflow-x:auto;white-space:nowrap;">
+          Timestamp | गाव | विभाग | नाव | मोबाईल | काम | नोंद | Lat | Lng | Accuracy | Maps
+        </div>
+        <p><strong>Step 3:</strong> Extensions → Apps Script</p>
+        <p><strong>Step 4:</strong> खालील code paste करा:</p>
+        <div style="background:#1e1e1e;color:#9cdcfe;padding:12px;border-radius:10px;font-size:0.7rem;margin:6px 0;overflow-x:auto;white-space:pre;font-family:monospace;line-height:1.5;">function doPost(e) {
+  var s = SpreadsheetApp
+    .getActiveSpreadsheet()
+    .getActiveSheet();
+  var d = JSON.parse(
+    e.postData.contents
+  );
+  s.appendRow([
+    new Date(),d.gaav,d.vibhag,
+    d.naam,d.mobile,d.kaam,
+    d.notes,d.lat,d.lng,
+    d.accuracy,d.mapsUrl
+  ]);
+  return ContentService
+    .createTextOutput(
+      JSON.stringify(
+        {status:"success"}
+      )
+    ).setMimeType(
+      ContentService.MimeType.JSON
+    );
+}</div>
+        <p><strong>Step 5:</strong> Deploy → New Deployment → Web App → Anyone → Deploy</p>
+        <p><strong>Step 6:</strong> URL copy करून वर paste करा ✅</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">📱 Install करा</div>
+      <div style="font-family:'Tiro Devanagari Hindi',serif; font-size:0.88rem; line-height:1.9; color:#444;">
+        <p><strong>Android Chrome:</strong><br>⋮ Menu → "Add to Home screen" → Install</p>
+        <p style="margin-top:8px;"><strong>iPhone Safari:</strong><br>□↑ Share → "Add to Home Screen" → Add</p>
+        <p style="margin-top:8px; font-size:0.78rem; color:var(--muted);">Install केल्यावर App सारखे full-screen उघडेल</p>
+      </div>
+    </div>
+
+    <div class="card" style="text-align:center;">
+      <button onclick="clearAllData()" style="padding:10px 20px;background:#fff;color:var(--error);border:1.5px solid var(--error);border-radius:10px;font-family:'Tiro Devanagari Hindi',serif;font-size:0.88rem;font-weight:700;cursor:pointer;">
+        🗑️ सर्व data delete करा
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <div class="nav-tab active" id="tab-form" onclick="switchTab('form')">
+    <div class="nav-icon">📝</div>
+    <div class="nav-label">नोंद करा</div>
+  </div>
+  <div class="nav-tab" id="tab-history" onclick="switchTab('history')">
+    <div class="nav-icon">📋</div>
+    <div class="nav-label">इतिहास</div>
+    <div class="nav-badge" id="history-badge" style="display:none">0</div>
+  </div>
+  <div class="nav-tab" id="tab-settings" onclick="switchTab('settings')">
+    <div class="nav-icon">⚙️</div>
+    <div class="nav-label">Settings</div>
+  </div>
+</nav>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- HIDDEN FIELDS -->
+<input type="hidden" id="h-lat"/>
+<input type="hidden" id="h-lng"/>
+<input type="hidden" id="h-acc"/>
+<input type="hidden" id="h-maps"/>
+
+<script>
+// ─── CONFIG ───
+let SCRIPT_URL = localStorage.getItem('scriptUrl') || '';
+let locationCaptured = false;
+
+// ─── INIT ───
+window.addEventListener('load', () => {
+  // Service Worker
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  // Load saved URL
+  const saved = localStorage.getItem('scriptUrl');
+  if (saved) document.getElementById('script-url-input').value = saved;
+
+  // Online/offline
+  window.addEventListener('online', () => {
+    document.getElementById('offline-banner').classList.remove('show');
+    syncPending();
+  });
+  window.addEventListener('offline', () => {
+    document.getElementById('offline-banner').classList.add('show');
+  });
+  if (!navigator.onLine) {
+    document.getElementById('offline-banner').classList.add('show');
+  }
+
+  updateSyncBadge();
+  renderHistory();
+});
+
+// ─── TABS ───
+function switchTab(tab) {
+  ['form','history','settings'].forEach(t => {
+    document.getElementById('screen-' + t).classList.toggle('active', t === tab);
+    document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+  });
+  if (tab === 'history') renderHistory();
+  if (tab === 'settings') {
+    const s = localStorage.getItem('scriptUrl') || '';
+    document.getElementById('script-url-input').value = s;
+  }
+}
+
+// ─── GPS ───
+function getLocation() {
+  const btn = document.getElementById('loc-btn');
+  const result = document.getElementById('loc-result');
+  const icon = document.getElementById('loc-btn-icon');
+  const txt = document.getElementById('loc-btn-text');
+
+  if (!navigator.geolocation) {
+    result.className = 'loc-result error';
+    result.textContent = '❌ Geolocation support नाही';
+    return;
+  }
+  btn.disabled = true;
+  icon.textContent = '⏳'; txt.textContent = 'मिळवत आहे...';
+  result.className = 'loc-result loading';
+  result.textContent = '📡 GPS शी संपर्क... थोडे थांबा';
+
+  navigator.geolocation.getCurrentPosition(pos => {
+    const lat = pos.coords.latitude.toFixed(6);
+    const lng = pos.coords.longitude.toFixed(6);
+    const acc = Math.round(pos.coords.accuracy);
+    const url = `https://www.google.com/maps?q=${lat},${lng}`;
+
+    document.getElementById('h-lat').value = lat;
+    document.getElementById('h-lng').value = lng;
+    document.getElementById('h-acc').value = acc;
+    document.getElementById('h-maps').value = url;
+
+    result.className = 'loc-result success';
+    result.innerHTML = `✅ Location मिळाले! अचूकता ~${acc}m<br><small>📌 ${lat}, ${lng}</small>`;
+
+    const ml = document.getElementById('maps-link');
+    ml.href = url; ml.style.display = 'inline-flex';
+
+    btn.disabled = false;
+    icon.textContent = '✅'; txt.textContent = 'मिळाले — पुन्हा मिळवा';
+    locationCaptured = true;
+  }, err => {
+    let msg = '❌ ';
+    if (err.code === 1) msg += 'Location permission द्या → browser settings';
+    else if (err.code === 2) msg += 'GPS signal नाही';
+    else msg += 'Timeout — पुन्हा प्रयत्न करा';
+    result.className = 'loc-result error';
+    result.textContent = msg;
+    btn.disabled = false;
+    icon.textContent = '🔄'; txt.textContent = 'पुन्हा प्रयत्न करा';
+  }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+}
+
+// ─── SUBMIT ───
+function validate() {
+  const checks = [
+    ['f-gaav', 'गावाचे नाव'],
+    ['f-vibhag', 'विभाग'],
+    ['f-naam', 'कार्यकर्त्याचे नाव'],
+    ['f-mobile', 'मोबाईल नंबर'],
+    ['f-kaam', 'कामाचा तपशील'],
+  ];
+  for (const [id, label] of checks) {
+    if (!document.getElementById(id).value.trim()) {
+      showToast('⚠️ ' + label + ' भरा', 'warning');
+      document.getElementById(id).focus();
+      return false;
+    }
+  }
+  const mob = document.getElementById('f-mobile').value.trim();
+  if (!/^\d{10}$/.test(mob)) {
+    showToast('⚠️ मोबाईल 10 अंकी असावा', 'warning');
+    return false;
+  }
+  if (!locationCaptured) {
+    return confirm('Location नाही. तरी सादर करायचे?');
+  }
+  return true;
+}
+
+async function submitForm() {
+  if (!validate()) return;
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  btn.textContent = '⏳ सादर होत आहे...';
+
+  const entry = {
+    id: Date.now(),
+    timestamp: new Date().toLocaleString('mr-IN'),
+    gaav: document.getElementById('f-gaav').value.trim(),
+    vibhag: document.getElementById('f-vibhag').value,
+    naam: document.getElementById('f-naam').value.trim(),
+    mobile: document.getElementById('f-mobile').value.trim(),
+    kaam: document.getElementById('f-kaam').value,
+    notes: document.getElementById('f-notes').value.trim(),
+    lat: document.getElementById('h-lat').value || 'N/A',
+    lng: document.getElementById('h-lng').value || 'N/A',
+    accuracy: document.getElementById('h-acc').value || 'N/A',
+    mapsUrl: document.getElementById('h-maps').value || 'N/A',
+    synced: false,
+  };
+
+  // Save locally first
+  saveToHistory(entry);
+
+  // Try to sync
+  const ok = await trySend(entry);
+  if (ok) {
+    markSynced(entry.id);
+    showToast('✅ यशस्वी! Google Sheets मध्ये नोंदवले', 'success');
+  } else {
+    showToast('📵 Offline — नंतर sync होईल', 'warning');
+  }
+
+  resetForm();
+  btn.disabled = false;
+  btn.textContent = '✅ फॉर्म सादर करा';
+  updateSyncBadge();
+}
+
+async function trySend(entry) {
+  const url = localStorage.getItem('scriptUrl');
+  if (!url || url === 'SCRIPT_URL_HERE') return false;
+  if (!navigator.onLine) return false;
+  try {
+    const r = await fetch(url, { method: 'POST', body: JSON.stringify(entry) });
+    const j = await r.json();
+    return j.status === 'success';
+  } catch { return false; }
+}
+
+// ─── HISTORY ───
+function saveToHistory(entry) {
+  const list = getHistory();
+  list.unshift(entry);
+  localStorage.setItem('history', JSON.stringify(list.slice(0, 200)));
+}
+function getHistory() {
+  try { return JSON.parse(localStorage.getItem('history') || '[]'); } catch { return []; }
+}
+function markSynced(id) {
+  const list = getHistory().map(e => e.id === id ? {...e, synced: true} : e);
+  localStorage.setItem('history', JSON.stringify(list));
+}
+
+function renderHistory() {
+  const list = getHistory();
+  const el = document.getElementById('history-list');
+  document.getElementById('stat-total').textContent = list.length;
+  const pending = list.filter(e => !e.synced).length;
+  document.getElementById('stat-pending').textContent = pending;
+
+  const badge = document.getElementById('history-badge');
+  badge.textContent = pending;
+  badge.style.display = pending > 0 ? 'block' : 'none';
+
+  if (!list.length) {
+    el.innerHTML = `<div class="history-empty"><div class="empty-icon">📋</div><p>अद्याप कोणतीही नोंद नाही</p></div>`;
+    return;
+  }
+  el.innerHTML = list.map(e => `
+    <div class="history-item">
+      <div class="hi-top">
+        <div>
+          <div class="hi-name">${e.naam}</div>
+          <div class="hi-time">${e.timestamp}</div>
+        </div>
+        <div class="status-chip ${e.synced ? 'synced' : 'pending'}">
+          ${e.synced ? '✓ Synced' : '⏳ Pending'}
+        </div>
+      </div>
+      <div class="hi-details">
+        <span class="hi-tag">🏘️ ${e.gaav}</span>
+        <span class="hi-tag">🏢 ${e.vibhag}</span>
+        <span class="hi-tag">${e.kaam}</span>
+      </div>
+      ${e.mapsUrl !== 'N/A' ? `<a class="hi-maps" href="${e.mapsUrl}" target="_blank">📍 Maps पहा</a>` : ''}
+    </div>
+  `).join('');
+}
+
+async function syncPending() {
+  const list = getHistory();
+  const pending = list.filter(e => !e.synced);
+  if (!pending.length) { showToast('✓ सर्व synced आहे', 'success'); return; }
+
+  showToast(`⏳ ${pending.length} नोंदी sync होत आहेत...`, 'warning');
+  for (const entry of pending) {
+    const ok = await trySend(entry);
+    if (ok) markSynced(entry.id);
+  }
+  updateSyncBadge();
+  renderHistory();
+  const stillPending = getHistory().filter(e => !e.synced).length;
+  showToast(stillPending === 0 ? '✅ सर्व Sync झाले!' : `⚠️ ${stillPending} अजून pending`, stillPending === 0 ? 'success' : 'warning');
+}
+
+function updateSyncBadge() {
+  const pending = getHistory().filter(e => !e.synced).length;
+  const badge = document.getElementById('sync-badge');
+  if (pending > 0) {
+    badge.textContent = `⏳ ${pending} pending`;
+    badge.classList.add('has-pending');
+  } else {
+    badge.textContent = '✓ Synced';
+    badge.classList.remove('has-pending');
+  }
+  const hb = document.getElementById('history-badge');
+  hb.textContent = pending;
+  hb.style.display = pending > 0 ? 'block' : 'none';
+}
+
+// ─── RESET FORM ───
+function resetForm() {
+  ['f-gaav','f-naam','f-mobile','f-notes'].forEach(id => document.getElementById(id).value = '');
+  ['f-vibhag','f-kaam'].forEach(id => document.getElementById(id).selectedIndex = 0);
+  ['h-lat','h-lng','h-acc','h-maps'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('loc-result').className = 'loc-result';
+  document.getElementById('maps-link').style.display = 'none';
+  document.getElementById('loc-btn-icon').textContent = '📡';
+  document.getElementById('loc-btn-text').textContent = 'Location मिळवा';
+  document.getElementById('loc-btn').disabled = false;
+  locationCaptured = false;
+  window.scrollTo(0, 0);
+}
+
+// ─── SETTINGS ───
+function saveUrl() {
+  const url = document.getElementById('script-url-input').value.trim();
+  if (!url) { showToast('⚠️ URL रिकामा आहे', 'warning'); return; }
+  localStorage.setItem('scriptUrl', url);
+  SCRIPT_URL = url;
+  showToast('✅ URL साठवला!', 'success');
+  syncPending();
+}
+
+function clearAllData() {
+  if (!confirm('सर्व local data delete होईल. खात्री आहे?')) return;
+  localStorage.removeItem('history');
+  updateSyncBadge();
+  renderHistory();
+  showToast('🗑️ Data delete झाला', 'warning');
+}
+
+// ─── TOAST ───
+let toastTimer;
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = type === 'success' ? 'var(--success)' : type === 'warning' ? '#856404' : 'var(--error)';
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>
